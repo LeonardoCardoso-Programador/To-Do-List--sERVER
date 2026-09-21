@@ -1,0 +1,56 @@
+package com.example.todolist;
+
+import com.example.todolist.Service.TarefaService;
+import com.example.todolist.Tarefas;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/tarefas")
+public class TarefaController {
+
+    private final TarefaService tarefaService;
+
+    public TarefaController(TarefaService tarefaService) {
+        this.tarefaService = tarefaService;
+    }
+
+    // Listar todas as tarefas
+    @GetMapping
+    public ResponseEntity<List<Tarefas>> listarTodas() {
+        return ResponseEntity.ok(tarefaService.listarTodas());
+    }
+
+    // Buscar uma tarefa pelo ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Tarefas> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(tarefaService.buscarPorId(id));
+    }
+
+    // Criar uma nova tarefa
+    @PostMapping
+    public ResponseEntity<Tarefas> criar(@RequestBody Tarefas tarefa) {
+        Tarefas novaTarefa = tarefaService.criar(tarefa);
+        return ResponseEntity.status(HttpStatus.CREATED).body(novaTarefa);
+    }
+
+    // Atualizar uma tarefa
+    @PutMapping("/{id}")
+    public ResponseEntity<Tarefas> atualizar(
+            @PathVariable Long id,
+            @RequestBody Tarefas tarefaAtualizada) {
+
+        Tarefas tarefa = tarefaService.atualizar(id, tarefaAtualizada);
+        return ResponseEntity.ok(tarefa);
+    }
+
+    // Apagar uma tarefa
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        tarefaService.deletar(id);
+        return ResponseEntity.noContent().build();
+    }
+}
