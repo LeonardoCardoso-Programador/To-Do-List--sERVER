@@ -2,6 +2,8 @@ package com.example.todolist;
 
 import com.example.todolist.Service.TarefaService;
 import com.example.todolist.Tarefas;
+import jakarta.validation.Valid;
+import jakarta.validation.executable.ValidateOnExecution;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +34,7 @@ public class TarefaController {
 
     // Criar uma nova tarefa
     @PostMapping
-    public ResponseEntity<Tarefas> criar(@RequestBody Tarefas tarefa) {
+    public ResponseEntity<Tarefas> criar(@Valid @RequestBody Tarefas tarefa) {
         Tarefas novaTarefa = tarefaService.criar(tarefa);
         return ResponseEntity.status(HttpStatus.CREATED).body(novaTarefa);
     }
@@ -41,7 +43,7 @@ public class TarefaController {
     @PutMapping("/{id}")
     public ResponseEntity<Tarefas> atualizar(
             @PathVariable Long id,
-            @RequestBody Tarefas tarefaAtualizada) {
+           @Valid @RequestBody Tarefas tarefaAtualizada) {
 
         Tarefas tarefa = tarefaService.atualizar(id, tarefaAtualizada);
         return ResponseEntity.ok(tarefa);
