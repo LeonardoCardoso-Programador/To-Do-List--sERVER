@@ -4,9 +4,11 @@ import com.example.todolist.Service.TarefaService;
 import com.example.todolist.Tarefas;
 import jakarta.validation.Valid;
 import jakarta.validation.executable.ValidateOnExecution;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -22,8 +24,14 @@ public class TarefaController {
 
     // Listar todas as tarefas
     @GetMapping
-    public ResponseEntity<List<Tarefas>> listarTodas() {
-        return ResponseEntity.ok(tarefaService.listarTodas());
+    public ResponseEntity<Page<Tarefas>> listarTodas(
+            @RequestParam(required = false) Boolean concluida,
+            Pageable pageable) {
+
+        if (concluida != null) {
+            return ResponseEntity.ok((Page<Tarefas>) tarefaService.listarPorStatus(concluida, pageable));
+        }
+        return ResponseEntity.ok((Page<Tarefas>) tarefaService.listarTodas(pageable));
     }
 
     // Buscar uma tarefa pelo ID

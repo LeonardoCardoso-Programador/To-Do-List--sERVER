@@ -2,8 +2,9 @@ package com.example.todolist.Service;
 
 import com.example.todolist.Tarefas;
 import com.example.todolist.Repository.TarefaRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-
+import org.springframework.data.domain.Page;
 import java.time.LocalDate;
 import java.util.List;
 @Service
@@ -16,8 +17,12 @@ public class TarefaService {
     }
 
 
-    public List<Tarefas> listarTodas() {
-        return tarefaRepository.findAll();
+    public Page<Tarefas> listarTodas(Pageable pageable) {
+        return tarefaRepository.findAll(pageable);
+    }
+
+    public Page<Tarefas> listarPorStatus(boolean concluida, Pageable pageable) {
+        return tarefaRepository.findByConcluida(concluida, pageable);
     }
 
     public Tarefas buscarPorId(Long id) {
