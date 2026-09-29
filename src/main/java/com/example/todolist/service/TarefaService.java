@@ -1,12 +1,12 @@
-package com.example.todolist.Service;
+package com.example.todolist.service;
 
 import com.example.todolist.Tarefas;
-import com.example.todolist.Repository.TarefaRepository;
+import com.example.todolist.repository.TarefaRepository;
+import com.example.todolist.exception.TarefaNaoEncontradaException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import java.time.LocalDate;
-import java.util.List;
 @Service
 public class TarefaService {
 
@@ -27,7 +27,7 @@ public class TarefaService {
 
     public Tarefas buscarPorId(Long id) {
         return tarefaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Tarefa não encontrada"));
+                .orElseThrow(() -> new TarefaNaoEncontradaException(id));
     }
 
     public Tarefas criar(Tarefas tarefa) {
@@ -47,6 +47,9 @@ public class TarefaService {
     }
 
     public void deletar(Long id) {
+        if (!tarefaRepository.existsById(id)) {
+            throw new TarefaNaoEncontradaException(id);
+        }
         tarefaRepository.deleteById(id);
     }
 

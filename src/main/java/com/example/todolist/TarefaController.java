@@ -1,16 +1,14 @@
 package com.example.todolist;
 
-import com.example.todolist.Service.TarefaService;
-import com.example.todolist.Tarefas;
+import com.example.todolist.service.TarefaService;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
-import jakarta.validation.executable.ValidateOnExecution;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.data.domain.Page;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/tarefas")
@@ -23,15 +21,16 @@ public class TarefaController {
     }
 
     // Listar todas as tarefas
+    @Operation(summary = "Lista todas as tarefas", description = "Retorna uma lista paginada de tarefas, com filtro opcional por status")
     @GetMapping
     public ResponseEntity<Page<Tarefas>> listarTodas(
             @RequestParam(required = false) Boolean concluida,
             Pageable pageable) {
 
         if (concluida != null) {
-            return ResponseEntity.ok((Page<Tarefas>) tarefaService.listarPorStatus(concluida, pageable));
-        }
-        return ResponseEntity.ok((Page<Tarefas>) tarefaService.listarTodas(pageable));
+            return ResponseEntity.ok(tarefaService.listarPorStatus(concluida, pageable));
+        } 
+        return ResponseEntity.ok(tarefaService.listarTodas(pageable));
     }
 
     // Buscar uma tarefa pelo ID

@@ -1,5 +1,6 @@
-package com.example.todolist.GlobalExceptionHandler;
+package com.example.todolist.globalexceptionhandler;
 
+import com.example.todolist.exception.TarefaNaoEncontradaException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -30,5 +31,12 @@ public class GlobalExceptionHandler {
         Map<String, String> erro = new HashMap<>();
         erro.put("erro", "Um ou mais campos têm um formato inválido. Verifique se 'concluida' é true ou false.");
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(erro);
+    }
+
+    @ExceptionHandler(TarefaNaoEncontradaException.class)
+    public ResponseEntity<Map<String, String>> tratarTarefaNaoEncontrada(TarefaNaoEncontradaException ex) {
+        Map<String, String> erro = new HashMap<>();
+        erro.put("erro", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(erro);
     }
 }

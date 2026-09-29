@@ -1,6 +1,5 @@
-package com.example.todolist.Repository;
+package com.example.todolist.repository;
 
-import com.example.todolist.Tarefas;
 import com.example.todolist.Tarefas;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jpa.repository.JpaRepository;
