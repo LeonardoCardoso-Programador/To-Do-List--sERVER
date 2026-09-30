@@ -10,9 +10,14 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -70,6 +75,82 @@ class TarefaServiceTest {
 
         // Assert: e o deleteById nunca pode ter sido chamado
         verify(tarefaRepository, never()).deleteById(99L);
+    }
+
+    @Test
+    void deletar_quandoIdExiste_apagaATarefa() {
+        // Arrange: o banco falso diz que o id 5 existe
+        when(tarefaRepository.existsById(5L)).thenReturn(true);
+
+        // Act: chamar o metodo
+        tarefaService.deletar(5L);
+
+        // Assert: o deleteById foi chamado com o id 5
+        verify(tarefaRepository).deleteById(5L);
+    }
+
+    @Test
+    void atualizar_quandoIdExiste_copiaOsCamposESalva() {
+        // Arrange: tarefa que ja esta no banco e os novos dados
+        Tarefas existente = new Tarefas("Titulo antigo", "Descricao antiga", false, LocalDate.now());
+        Tarefas novosDados = new Tarefas("Titulo novo", "Descricao nova", true, null);
+        when(tarefaRepository.findById(5L)).thenReturn(Optional.of(existente));
+        when(tarefaRepository.save(any(Tarefas.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Tarefas resultado = tarefaService.atualizar(5L, novosDados);
+
+        // Assert: os tres campos foram copiados e a tarefa foi salva
+        assertEquals("Titulo novo", resultado.getTitulo());
+        assertEquals("Descricao nova", resultado.getDescricao());
+        assertEquals(true, resultado.isConcluida());
+        verify(tarefaRepository).save(existente);
+    }
+
+    @Test
+    void atualizar_quandoIdNaoExiste_lancaExcecaoENaoSalva() {
+        // Arrange: o banco falso nao acha o id 99
+        when(tarefaRepository.findById(99L)).thenReturn(Optional.empty());
+        Tarefas novosDados = new Tarefas("Titulo novo", "Descricao nova", true, null);
+
+        // Act + Assert
+        assertThrows(TarefaNaoEncontradaException.class,
+                () -> tarefaService.atualizar(99L, novosDados));
+
+        // Assert: nada foi salvo
+        verify(tarefaRepository, never()).save(any(Tarefas.class));
+    }
+
+    @Test
+    void listarTodas_repassaAPaginaDoRepository() {
+        // Arrange
+        Pageable pageable = PageRequest.of(0, 10);
+        Tarefas tarefa = new Tarefas("Estudar", "Revisar testes", false, LocalDate.now());
+        Page<Tarefas> pagina = new PageImpl<>(List.of(tarefa));
+        when(tarefaRepository.findAll(pageable)).thenReturn(pagina);
+
+        // Act
+        Page<Tarefas> resultado = tarefaService.listarTodas(pageable);
+
+        // Assert
+        assertEquals(pagina, resultado);
+    }
+
+    @Test
+    void listarPorStatus_usaOFiltroDoRepository() {
+        // Arrange
+        Pageable pageable = PageRequest.of(0, 10);
+        Tarefas tarefa = new Tarefas("Estudar", "Revisar testes", true, LocalDate.now());
+        Page<Tarefas> pagina = new PageImpl<>(List.of(tarefa));
+        when(tarefaRepository.findByConcluida(true, pageable)).thenReturn(pagina);
+
+        // Act
+        Page<Tarefas> resultado = tarefaService.listarPorStatus(true, pageable);
+
+        // Assert: devolveu a pagina filtrada e nao usou o findAll
+        assertEquals(pagina, resultado);
+        verify(tarefaRepository, never()).findAll(any(Pageable.class));
     }
 
 }
