@@ -6,11 +6,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import java.time.LocalDate;
 
-import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
-import org.aspectj.bridge.Message;
-
 
 @Entity
 public class Tarefas {
@@ -19,13 +14,8 @@ public class Tarefas {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "Título não pode ser vazio")
-    @Size(max = 100, message = "Titulo deve ter no maximo 100 caracteres")
     private String titulo;
-    @NotBlank(message = "Descrição não pode ser vazia")
-    @Size(max = 200, message = "Descricao deve ter no maximo 200 caracteres")
     private String descricao;
-    @AssertTrue(message = "Você precisa aceitar os termos")
     private boolean concluida;
     private LocalDate dataCriacao;
 
