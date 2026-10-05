@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -151,6 +152,22 @@ class TarefaServiceTest {
         // Assert: devolveu a pagina filtrada e nao usou o findAll
         assertEquals(pagina, resultado);
         verify(tarefaRepository, never()).findAll(any(Pageable.class));
+    }
+
+    @Test
+    void criar_quandoVemConcluidaTrue_forcaFalse() {
+        // Arrange: o cliente tenta criar uma tarefa ja concluida
+        Tarefas tarefa = new Tarefas("Estudar", "Revisar testes", true, null);
+        when(tarefaRepository.save(any(Tarefas.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // Act
+        Tarefas resultado = tarefaService.criar(tarefa);
+
+        // Assert: a tarefa nova tem de nascer pendente (false).
+        // Se o Service deixar passar true, este teste reprova.
+        assertFalse(resultado.isConcluida());
+        verify(tarefaRepository).save(tarefa);
     }
 
 }

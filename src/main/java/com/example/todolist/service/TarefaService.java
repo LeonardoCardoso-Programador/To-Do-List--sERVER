@@ -34,6 +34,7 @@ public class TarefaService {
         if (tarefa.getTitulo() == null || tarefa.getTitulo().isBlank()) {
             throw new IllegalArgumentException("Título não pode ser vazio");
         }
+        tarefa.setConcluida(false);
         tarefa.setDataCriacao(LocalDate.now());
         return tarefaRepository.save(tarefa);
     }

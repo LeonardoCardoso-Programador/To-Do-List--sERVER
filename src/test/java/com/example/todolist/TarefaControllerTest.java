@@ -82,4 +82,20 @@ class TarefaControllerTest {
 
         verify(tarefaService, never()).criar(any(Tarefas.class));
     }
+
+    @Test
+    void criar_comConcluidaDefinida_retorna400ENaoChamaOService() throws Exception {
+
+        String json = """
+                {"titulo": "Estudar", "descricao": "Estudar testes", "concluida": true}
+                """;
+
+        mockMvc.perform(post("/tarefas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.concluida").exists());
+
+        verify(tarefaService, never()).criar(any(Tarefas.class));
+    }
 }

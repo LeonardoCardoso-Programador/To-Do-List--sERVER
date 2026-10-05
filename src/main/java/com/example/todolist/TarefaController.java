@@ -1,6 +1,7 @@
 package com.example.todolist;
 
-import com.example.todolist.dto.TarefaRequest;
+import com.example.todolist.dto.TarefaAtualizarRequest;
+import com.example.todolist.dto.TarefaCriarRequest;
 import com.example.todolist.dto.TarefaResponse;
 import com.example.todolist.mapper.TarefaMapper;
 import com.example.todolist.service.TarefaService;
@@ -50,7 +51,7 @@ public class TarefaController {
 
     // Criar uma nova tarefa
     @PostMapping
-    public ResponseEntity<TarefaResponse> criar(@Valid @RequestBody TarefaRequest request) {
+    public ResponseEntity<TarefaResponse> criar(@Valid @RequestBody TarefaCriarRequest request) {
         Tarefas nova = tarefaService.criar(tarefaMapper.toEntity(request));
         return ResponseEntity.status(HttpStatus.CREATED).body(tarefaMapper.toResponse(nova));
     }
@@ -59,7 +60,7 @@ public class TarefaController {
     @PutMapping("/{id}")
     public ResponseEntity<TarefaResponse> atualizar(
             @PathVariable Long id,
-            @Valid @RequestBody TarefaRequest request) {
+            @Valid @RequestBody TarefaAtualizarRequest request) {
 
         Tarefas atualizada = tarefaService.atualizar(id, tarefaMapper.toEntity(request));
         return ResponseEntity.ok(tarefaMapper.toResponse(atualizada));
