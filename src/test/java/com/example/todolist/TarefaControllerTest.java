@@ -1,10 +1,12 @@
 package com.example.todolist;
 
 import com.example.todolist.exception.TarefaNaoEncontradaException;
+import com.example.todolist.mapper.TarefaMapper;
 import com.example.todolist.service.TarefaService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -24,6 +26,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 
 @WebMvcTest(TarefaController.class)
+@Import(TarefaMapper.class)
 class TarefaControllerTest {
 
     @Autowired
@@ -76,6 +79,22 @@ class TarefaControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());
+
+        verify(tarefaService, never()).criar(any(Tarefas.class));
+    }
+
+    @Test
+    void criar_comConcluidaDefinida_retorna400ENaoChamaOService() throws Exception {
+
+        String json = """
+                {"titulo": "Estudar", "descricao": "Estudar testes", "concluida": true}
+                """;
+
+        mockMvc.perform(post("/tarefas")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.concluida").exists());
 
         verify(tarefaService, never()).criar(any(Tarefas.class));
     }
