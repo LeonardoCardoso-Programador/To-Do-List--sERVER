@@ -1,5 +1,6 @@
 package com.example.todolist.globalexceptionhandler;
 
+import com.example.todolist.exception.CredenciaisInvalidasException;
 import com.example.todolist.exception.EmailJaCadastradoException;
 import com.example.todolist.exception.TarefaNaoEncontradaException;
 import org.springframework.http.HttpStatus;
@@ -46,6 +47,13 @@ public class GlobalExceptionHandler {
         Map<String, String> erro = new HashMap<>();
         erro.put("erro", ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(erro);
+    }
+
+    @ExceptionHandler(CredenciaisInvalidasException.class)
+    public ResponseEntity<Map<String, String>> tratarCredenciaisInvalidas(CredenciaisInvalidasException ex) {
+        Map<String, String> erro = new HashMap<>();
+        erro.put("erro", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(erro);
     }
 
 }

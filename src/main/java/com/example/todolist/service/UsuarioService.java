@@ -4,6 +4,8 @@ import com.example.todolist.dto.usuarios.RegistroRequest;
 import com.example.todolist.entity.Usuario;
 import com.example.todolist.exception.EmailJaCadastradoException;
 import com.example.todolist.repository.UsuarioRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -28,5 +30,9 @@ public class UsuarioService {
         Usuario usuario = new Usuario(request.nome(), request.email(), hash, "USER");
 
         return usuarioRepository.save(usuario);
+    }
+
+    public Page<Usuario> listarTodos(Pageable pageable) {
+        return usuarioRepository.findAll(pageable);
     }
 }
