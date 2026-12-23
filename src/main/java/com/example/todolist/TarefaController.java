@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -26,50 +27,57 @@ public class TarefaController {
         this.tarefaMapper = tarefaMapper;
     }
 
-    // Listar todas as tarefas
-    @Operation(summary = "Lista todas as tarefas", description = "Retorna uma lista paginada de tarefas, com filtro opcional por status")
+    // Listar as tarefas do usuário logado
+    @Operation(summary = "Lista as tarefas do usuário logado", description = "Retorna uma lista paginada das tarefas do dono do token, com filtro opcional por status")
     @GetMapping
     public ResponseEntity<Page<TarefaResponse>> listarTodas(
             @RequestParam(required = false) Boolean concluida,
-            Pageable pageable) {
+            Pageable pageable,
+            Authentication authentication) {
+
+        String email = authentication.getName();
 
         Page<Tarefas> pagina;
         if (concluida != null) {
-            pagina = tarefaService.listarPorStatus(concluida, pageable);
+            pagina = tarefaService.listarPorStatus(email, concluida, pageable);
         } else {
-            pagina = tarefaService.listarTodas(pageable);
+            pagina = tarefaService.listarTodas(email, pageable);
         }
         return ResponseEntity.ok(pagina.map(tarefaMapper::toResponse));
     }
 
-    // Buscar uma tarefa pelo ID
+    // Buscar uma tarefa pelo ID (somente se for do usuário logado)
     @GetMapping("/{id}")
-    public ResponseEntity<TarefaResponse> buscarPorId(@PathVariable Long id) {
-        Tarefas tarefa = tarefaService.buscarPorId(id);
+    public ResponseEntity<TarefaResponse> buscarPorId(@PathVariable Long id,
+                                                      Authentication authentication) {
+        Tarefas tarefa = tarefaService.buscarPorId(id, authentication.getName());
         return ResponseEntity.ok(tarefaMapper.toResponse(tarefa));
     }
 
-    // Criar uma nova tarefa
+    // Criar uma nova tarefa (o dono vem do token)
     @PostMapping
-    public ResponseEntity<TarefaResponse> criar(@Valid @RequestBody TarefaCriarRequest request) {
-        Tarefas nova = tarefaService.criar(tarefaMapper.toEntity(request));
+    public ResponseEntity<TarefaResponse> criar(@Valid @RequestBody TarefaCriarRequest request,
+                                                Authentication authentication) {
+        Tarefas nova = tarefaService.criar(tarefaMapper.toEntity(request), authentication.getName());
         return ResponseEntity.status(HttpStatus.CREATED).body(tarefaMapper.toResponse(nova));
     }
 
-    // Atualizar uma tarefa
+    // Atualizar uma tarefa (somente se for do usuário logado)
     @PutMapping("/{id}")
     public ResponseEntity<TarefaResponse> atualizar(
             @PathVariable Long id,
-            @Valid @RequestBody TarefaAtualizarRequest request) {
+            @Valid @RequestBody TarefaAtualizarRequest request,
+            Authentication authentication) {
 
-        Tarefas atualizada = tarefaService.atualizar(id, tarefaMapper.toEntity(request));
+        Tarefas atualizada = tarefaService.atualizar(id, tarefaMapper.toEntity(request), authentication.getName());
         return ResponseEntity.ok(tarefaMapper.toResponse(atualizada));
     }
 
-    // Apagar uma tarefa
+    // Apagar uma tarefa (somente se for do usuário logado)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Long id) {
-        tarefaService.deletar(id);
+    public ResponseEntity<Void> deletar(@PathVariable Long id,
+                                        Authentication authentication) {
+        tarefaService.deletar(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }
